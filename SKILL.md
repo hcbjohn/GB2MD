@@ -1,6 +1,6 @@
 ---
 name: gb2md
-description: 把 GB 国家标准 PDF（食品安全国家标准 GB 5009 系列、GB 316xx 卫生规范等）忠实转换为整理好格式的 Markdown，内容忠于原文、只排版不改写。PDF 解析引擎可选且随时可切换：①AI 助手内置 PDF 能力（文字清晰的 PDF；扫描件由随附脚本 scripts/pdf_extract.py 判定文本层并强制渲染 OCR）；②MinerU（调用官方技能 mineru-document-extractor，用 mineru-open-api extract 保留表格/公式/OCR，需配置 token）。安装/首次运行让用户二选一，之后可随时重新选择引擎、随时配置或更换/清除 MinerU 的 API token（token 不落明文，仅存于 mineru 配置或环境变量，状态记录在 templates/ENGINE.md）。转换后按 FORMATTING.md 逐项检查整理：图片/图谱转 base64 并统一置于文末（正文用引用式 ![alt][ref]）、中英文/中文与公式/化学式/行内公式之间加空格、简单公式化学式数据用 Markdown 复杂公式保留 LaTeX、标点与国际单位按 GB 3100、范围号用半角~、简化 LaTeX 删除多余空格、修复标题层级与丢失章节编号、附录属性仅在原文标注时才写、提示缺失的前言。当用户说"把 GB 标准转 Markdown""pdf 转 markdown 并整理格式""转换食品安全国家标准""切换 PDF 引擎""配置 mineru/token"等时使用。
+description: 把 GB 国家标准 PDF（食品安全国家标准 GB 5009 系列、GB 316xx 卫生规范等）忠实转换为整理好格式的 Markdown，内容忠于原文、只排版不改写。PDF 解析引擎可选且随时可切换：①AI 助手内置 PDF 能力（文字清晰的 PDF；扫描件由随附脚本 scripts/pdf_extract.py 判定文本层并强制渲染 OCR）；②MinerU（调用官方技能 mineru-document-extractor，用 mineru-open-api extract 保留表格/公式/OCR，需配置 token）。安装/首次运行让用户二选一，之后可随时重新选择引擎、随时配置或更换/清除 MinerU 的 API token（token 不落明文，仅存于 mineru 配置或环境变量，状态记录在 templates/ENGINE.md）。转换后按 FORMATTING.md 逐项检查整理：图片/图谱转 base64 并以行内 ![图题](data:...) 内嵌原位（阅读视图不露 base64 源码、无「图片 base64」标题与文末集中区）、中英文/中文与公式/化学式/行内公式之间加空格、简单公式化学式数据用 Markdown 复杂公式保留 LaTeX、标点与国际单位按 GB 3100、范围号用半角~、简化 LaTeX 删除多余空格、修复标题层级与丢失章节编号、附录属性仅在原文标注时才写、提示缺失的前言。当用户说"把 GB 标准转 Markdown""pdf 转 markdown 并整理格式""转换食品安全国家标准""切换 PDF 引擎""配置 mineru/token"等时使用。
 user-invocable: true
 ---
 
@@ -52,7 +52,7 @@ user-invocable: true
 
 把解析得到的原始 Markdown 按下列规则整理；权威细则与交付清单见 `FORMATTING.md`：
 
-1. **图片/图谱 → base64，统一置文末**：正文用引用式 `![图题][fig-x]`，文末「图片 base64」区集中 `[fig-x]: data:...`。校验每条 base64 段内无任何空白、魔数与 marker 完整、引用一一对应。
+1. **图片/图谱 → base64，行内内嵌**：在原图位置直接用行内语法 `![图题](data:image/...;base64,...)`，使阅读视图渲染成图片、不显示 base64 源码；**不要**用引用式 `![alt][ref]`+文末 `[ref]:`，也不要 `## 图片 base64` 标题。校验每条 base64 段内无任何空白、魔数与 marker 完整、无悬空引用/文末区。
 2. **间距**：中文与英文、数字、公式、化学式、行内公式之间各加一个半角空格。
 3. **公式/化学式/数据**：简单者转 Markdown/Unicode（`H₂O`、`pH`、`-18 ℃`），复杂计算式保留 LaTeX（`$$...$$` 带国标公式编号）。
 4. **标点与国际单位**：全角标点；范围号统一用半角 `~`（不用全角 `～`）；国际单位按 **GB 3100**（数值与单位间空格、真减号 `-`、`℃`/组合单位规范）。
@@ -99,7 +99,7 @@ last_set: 2026-11-27
 ## 注意事项
 
 - GB 原文是权威来源：任何与原文不一致以原文为准；只整理格式，不改含义、不补数值；不确定处标「⚠️暂未获取」。
-- base64 内嵌会使文件较大，但保持单文件自包含（图片一律 base64、不保留外部 images 目录）；务必执行「无空白 + marker 完整」校验，否则图片破损。
+- base64 以行内语法内嵌会使个别图片行很长，但保持单文件自包含、且阅读视图不露源码（图片一律 base64、不留外部 images 目录、不放文末区）；务必执行「无空白 + marker 完整」校验，否则图片破损。
 - MinerU 务必用 `extract`（非 `flash-extract`），否则国标表格不被识别。
 - 引擎与 MinerU API 可**随时切换/重配**（见 §5），不是仅首次；配置状态记在 `templates/ENGINE.md`，token 永不落明文。
 - 交付前逐条核对 `FORMATTING.md` 末尾「交付前校验清单」。
