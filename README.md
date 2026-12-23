@@ -60,6 +60,13 @@
 
 > 想随时改 token 或退回内置引擎，参考上一节，随时可重配。
 
+## 转换中的已知问题与处理
+
+GB 标准（尤其检验方法类的 MPN 检索表、成分表等长表）经 MinerU 解析后有两类高频问题，技能已内置处理规则（详见 `FORMATTING.md` §7）：
+
+- **续表被拆成两张表**：一张长表在 PDF 里跨页排印，国标用「表 N」+「表 N（续）」表示同一张表；MinerU 会把它们输出成两个各自带表头的独立 `<table>`。技能会把同一逻辑表**合并回单一表格**——删「（续）」标题、去掉续表重复表头、把续表数据行接续到主表之后、表注置末。前提是表头/列结构一致（确属同一张表）；若「（续）」换了表头，那是另一张表，**不合并**。合并只是结构操作，不改任何单元格数据。
+- **对 HTML 表格跑通用正则会「吞 `<tr>`」**：整理格式时若对 MinerU 输出的表格行再套用「整行补中英文空格 / 压缩连续空格」这类通用正则，会误伤 `<tr>`/`<td>` 标签、破坏 rowspan/colspan、把空单元格粘连成错乱数据。技能规定：表格数据在构造/重建时一次写对，后续修表只做**精确整行/整单元格替换**，禁止行级通用 regex 作用于 HTML 表格区。
+
 ## 致谢 / 第三方
 
 - 本技能的可选 **MinerU 解析路径基于 MinerU 官方 Document Extractor 技能** `@mineru-extract/mineru-document-extractor`（OpenDataLab / MinerU 出品，CLI `mineru-open-api`）。PDF 的高精度版面/表格/公式解析能力由该官方技能提供；GB2MD 在其之上负责「格式整理与规范」。技能地址：https://modelscope.cn/skills/@mineru-extract/mineru-document-extractor
